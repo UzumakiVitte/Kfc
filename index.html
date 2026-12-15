@@ -11,10 +11,23 @@
 <script type="module">
 (async()=>{
 let THREE;
-try { THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'); }
+const loading = document.querySelector('#loading');
+loading.innerHTML = '<div style="text-align:center;color:#c8eeee"><b style="display:block;letter-spacing:.16em;margin-bottom:8px">KULHUDHUFFUSHI</b>Loading 3D engine…</div>';
+async function loadThree(url, ms=12000){
+  return await Promise.race([
+    import(url),
+    new Promise((_, reject)=>setTimeout(()=>reject(new Error('Loading timed out')),ms))
+  ]);
+}
+try {
+  try { THREE = await loadThree('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'); }
+  catch(firstError) {
+    loading.innerHTML = '<div style="text-align:center;color:#c8eeee"><b style="display:block;letter-spacing:.16em;margin-bottom:8px">RETRYING ENGINE</b>Trying another connection…</div>';
+    THREE = await loadThree('https://unpkg.com/three@0.160.0/build/three.module.js');
+  }
+}
 catch (err) {
-  const loading = document.querySelector('#loading');
-  loading.innerHTML = '<div style="max-width:320px;padding:24px;text-align:center;color:#c8eeee"><b style="display:block;letter-spacing:.16em;margin-bottom:12px">GAME COULD NOT START</b><p style="line-height:1.5">Your file preview blocked the 3D engine. Upload these game files to a website such as GitHub Pages, then open the website link in Safari or Chrome.</p><p style="font-size:12px;opacity:.8">Details: ' + String(err).replace(/[<>&]/g, '') + '</p></div>';
+  loading.innerHTML = '<div style="max-width:320px;padding:24px;text-align:center;color:#c8eeee"><b style="display:block;letter-spacing:.16em;margin-bottom:12px">GAME COULD NOT START</b><p style="line-height:1.5">The 3D engine could not load. Check your internet connection, then reload this page.</p><p style="font-size:12px;opacity:.8">Details: ' + String(err).replace(/[<>&]/g, '') + '</p><button onclick="location.reload()" style="margin-top:12px;padding:10px 18px;border:0;border-radius:9px">RELOAD GAME</button></div>';
   return;
 }
 const host=document.querySelector('#game');const scene=new THREE.Scene();scene.background=new THREE.Color(0x76c7d2);scene.fog=new THREE.Fog(0x76c7d2,170,430);

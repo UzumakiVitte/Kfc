@@ -7,7 +7,7 @@
 @media(max-width:800px),(pointer:coarse){.mobile,.actions{display:block}.actions{display:flex}.hint{bottom:160px;font-size:10px}.help{display:none}.pill{font-size:10px}}
 </style></head>
 <body><div id="game"></div><div class="loading" id="loading"><div><b>KULHUDHUFFUSHI</b>Building your island world…</div></div>
-<div id="hud"><div class="top"><div class="brand"><strong>KULHUDHUFFUSHI</strong><small>OPEN WORLD · PROTOTYPE 0.2</small></div><div class="pill" id="coords">Exploration mode</div></div><div class="hint">Move with joystick / WASD · Drag screen to rotate camera · Shift / RUN to sprint</div><div class="help">Drag the world: orbit camera<br>Scroll: camera distance</div><div class="mobile" id="joystick"><div class="stick" id="stick"></div></div><div class="actions"><button id="run">RUN</button><button id="jump">JUMP</button></div></div>
+<div id="hud"><div class="top"><div class="brand"><strong>KULHUDHUFFUSHI</strong><small>OPEN WORLD · BANDAARA HIYAA · PROTOTYPE 0.3</small></div><div class="pill" id="coords">Bandaara Hiyaa</div></div><div class="hint">Move with joystick / WASD · Drag screen to rotate camera · Shift / RUN to sprint</div><div class="help">Drag the world: orbit camera<br>Scroll: camera distance</div><div class="mobile" id="joystick"><div class="stick" id="stick"></div></div><div class="actions"><button id="run">RUN</button><button id="jump">JUMP</button></div></div>
 <script type="module">
 (async()=>{
 let THREE;
@@ -42,14 +42,61 @@ const harbour=new THREE.Mesh(new THREE.BoxGeometry(28,.25,12),new THREE.MeshStan
 let seed=27;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}const roofs=[0x9aabae,0x7d969c,0xb5a99a,0x6c8791,0xc1bcae,0x8b9e87];
 function inside(x,z){let c=false;for(let i=0,j=islandPts.length-1;i<islandPts.length;j=i++){const a=islandPts[i],b=islandPts[j];if(((a[1]>z)!==(b[1]>z))&&(x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0]))c=!c}return c}
 const buildingMat=()=>new THREE.MeshStandardMaterial({color:0xe4dfd0,roughness:.9});let count=0;
-for(let z=-78;z<=78;z+=7.5){for(let x=-86;x<=86;x+=8){let px=x+(rand()-.5)*3,pz=z+(rand()-.5)*3;if(!inside(px,pz))continue;if(Math.abs(px)<8||Math.abs(pz-8)<5||Math.abs(pz-48)<4||Math.abs(pz+43)<4||Math.abs(px+49)<18&&Math.abs(pz-20)<18)continue;if(rand()<.28)continue;const w=2.8+rand()*2.8,d=2.8+rand()*3.3,h=2.4+rand()*4.5;const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),buildingMat());body.position.y=h/2;body.castShadow=true;body.receiveShadow=true;g.add(body);const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.2,.35,d+.2),new THREE.MeshStandardMaterial({color:roofs[Math.floor(rand()*roofs.length)],roughness:.8}));roof.position.y=h+.12;roof.castShadow=true;g.add(roof);g.position.set(px,0,pz);g.rotation.y=(rand()-.5)*.25;scene.add(g);count++}}
+for(let z=-78;z<=78;z+=7.5){for(let x=-86;x<=86;x+=8){let px=x+(rand()-.5)*3,pz=z+(rand()-.5)*3;if(!inside(px,pz))continue;if(px>-43&&px<43&&pz>-35&&pz<39)continue;if(Math.abs(px)<8||Math.abs(pz-8)<5||Math.abs(pz-48)<4||Math.abs(pz+43)<4||Math.abs(px+49)<18&&Math.abs(pz-20)<18)continue;if(rand()<.28)continue;const w=2.8+rand()*2.8,d=2.8+rand()*3.3,h=2.4+rand()*4.5;const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),buildingMat());body.position.y=h/2;body.castShadow=true;body.receiveShadow=true;g.add(body);const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.2,.35,d+.2),new THREE.MeshStandardMaterial({color:roofs[Math.floor(rand()*roofs.length)],roughness:.8}));roof.position.y=h+.12;roof.castShadow=true;g.add(roof);g.position.set(px,0,pz);g.rotation.y=(rand()-.5)*.25;scene.add(g);count++}}
 // Palm trees and low tropical canopy around the island and between houses
 const trunkMat=new THREE.MeshStandardMaterial({color:0x795638});const leafMat=new THREE.MeshStandardMaterial({color:0x246b3d,roughness:1,side:THREE.DoubleSide});
 function palm(x,z,scale=1){const g=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22*scale,.34*scale,4.4*scale,7),trunkMat);trunk.position.y=2.2*scale;trunk.castShadow=true;g.add(trunk);for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const leaf=new THREE.Mesh(new THREE.ConeGeometry(.42*scale,4.4*scale,5),leafMat);leaf.position.set(Math.cos(a)*1.45*scale,4.35*scale,Math.sin(a)*1.45*scale);leaf.rotation.z=-Math.cos(a)*.9;leaf.rotation.x=Math.sin(a)*.9;g.add(leaf)}g.position.set(x,0,z);scene.add(g)}
-for(let i=0;i<270;i++){let x=(rand()-.5)*185,z=(rand()-.5)*180;if(inside(x,z)&&rand()<.78)palm(x,z,.65+rand()*.55)}
+for(let i=0;i<270;i++){let x=(rand()-.5)*185,z=(rand()-.5)*180;if(inside(x,z)&&!(x>-44&&x<44&&z>-36&&z<40)&&rand()<.78)palm(x,z,.65+rand()*.55)}
 // Mangrove clumps around lagoon
 for(let i=0;i<65;i++){let a=rand()*Math.PI*2,r=18+rand()*10;palm(-49+Math.cos(a)*r,20+Math.sin(a)*r,.55+rand()*.35)}
-// Player avatar
+
+// BANDAARA HIYAA RAW HOUSES neighbourhood, scaled layout based on the user's Google Maps reference.
+// The housing rows, internal lanes and central landscaped court are a first playable blockout.
+const bhRoadMat=new THREE.MeshStandardMaterial({color:0x777b78,roughness:1});
+const bhConcrete=new THREE.MeshStandardMaterial({color:0xc8c6b9,roughness:.95});
+const bhWall=new THREE.MeshStandardMaterial({color:0xe2dfd2,roughness:.9});
+const bhRoof=new THREE.MeshStandardMaterial({color:0x8f9694,roughness:.95});
+const bhDark=new THREE.MeshStandardMaterial({color:0x343b3b,roughness:.9});
+const bhGlass=new THREE.MeshStandardMaterial({color:0x52747a,roughness:.35,metalness:.1});
+const bhGreen=new THREE.MeshStandardMaterial({color:0x527b43,roughness:1});
+const bhSand=new THREE.MeshStandardMaterial({color:0xc6b98e,roughness:1});
+function bhRoad(x,z,w,d){const m=new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),bhRoadMat);m.position.set(x,.05,z);m.receiveShadow=true;scene.add(m)}
+// Outer loop and the narrow lanes between each long housing row.
+bhRoad(0,-32,86,4.2);bhRoad(0,36,86,4.2);bhRoad(-42,2,4.2,68);bhRoad(42,2,4.2,68);
+bhRoad(0,-10,78,3.2);bhRoad(0,12,78,3.2);bhRoad(-14,2,3.0,45);bhRoad(14,2,3.0,45);
+// Sandy verge around the housing estate.
+const bhVerge=new THREE.Mesh(new THREE.BoxGeometry(82,.08,64),bhSand);bhVerge.position.set(0,-.03,2);scene.add(bhVerge);
+// Re-lay roads above the verge so the lanes stay clear.
+bhRoad(0,-32,86,4.2);bhRoad(0,36,86,4.2);bhRoad(-42,2,4.2,68);bhRoad(42,2,4.2,68);bhRoad(0,-10,78,3.2);bhRoad(0,12,78,3.2);bhRoad(-14,2,3,45);bhRoad(14,2,3,45);
+function rawHouseRow(cx,cz,units,unitW,unitD,angle=0){
+ const group=new THREE.Group();
+ const total=units*unitW;
+ const shell=new THREE.Mesh(new THREE.BoxGeometry(total,5.1,unitD),bhWall);shell.position.y=2.55;shell.castShadow=true;shell.receiveShadow=true;group.add(shell);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(total+.25,.24,unitD+.25),bhRoof);roof.position.y=5.12;roof.castShadow=true;group.add(roof);
+ // Each frontage gets its own door, windows and dividing wall marks.
+ for(let i=0;i<units;i++){
+  const x=-total/2+unitW*(i+.5);
+  const door=new THREE.Mesh(new THREE.BoxGeometry(.9,2.1,.09),bhDark);door.position.set(x,1.05,unitD/2+.055);group.add(door);
+  for(const side of [-1,1]){const win=new THREE.Mesh(new THREE.BoxGeometry(1.25,1.15,.08),bhGlass);win.position.set(x+side*unitW*.27,3.15,unitD/2+.06);group.add(win)}
+  if(i>0){const seam=new THREE.Mesh(new THREE.BoxGeometry(.12,4.7,unitD+.08),bhConcrete);seam.position.set(-total/2+i*unitW,2.45,0);group.add(seam)}
+  const step=new THREE.Mesh(new THREE.BoxGeometry(1.25,.18,.65),bhConcrete);step.position.set(x,.09,unitD/2+.35);group.add(step);
+ }
+ // Small utility tanks and vents on the flat roof.
+ for(let i=0;i<Math.max(1,Math.floor(units/3));i++){const tank=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.65,10),bhConcrete);tank.position.set(-total/2+(i+.8)*total/Math.max(1,Math.floor(units/3)),5.55,0);group.add(tank)}
+ group.position.set(cx,0,cz);group.rotation.y=angle;scene.add(group);
+}
+ // Long, low-rise housing bars arranged in staggered rows like the map screenshot.
+rawHouseRow(-24,-23,4,4.6,13,0);rawHouseRow(0,-23,4,4.6,13,0);rawHouseRow(24,-23,4,4.6,13,0);
+rawHouseRow(-24,-1,4,4.6,13,0);rawHouseRow(0,-1,4,4.6,13,0);rawHouseRow(24,-1,4,4.6,13,0);
+rawHouseRow(-24,22,4,4.6,13,0);rawHouseRow(24,22,4,4.6,13,0);
+// Central landscaped court, with a circular planter and young trees.
+const court=new THREE.Mesh(new THREE.BoxGeometry(19,.14,17),bhConcrete);court.position.set(0,.11,22);scene.add(court);
+const lawn=new THREE.Mesh(new THREE.CircleGeometry(6.2,32),bhGreen);lawn.rotation.x=-Math.PI/2;lawn.position.set(0,.21,22);scene.add(lawn);
+const planter=new THREE.Mesh(new THREE.TorusGeometry(6.2,.22,8,40),bhConcrete);planter.rotation.x=Math.PI/2;planter.position.set(0,.3,22);scene.add(planter);
+for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const tree=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,2,7),trunkMat);trunk.position.y=1;tree.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.05,9,7),bhGreen);crown.position.y=2.25;tree.add(crown);tree.position.set(Math.cos(a)*3.7,0,22+Math.sin(a)*3.7);scene.add(tree)}
+// Streetlights at lane corners.
+for(const [x,z] of [[-37,-28],[37,-28],[-37,31],[37,31],[-18,-8],[18,-8],[-18,14],[18,14]]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,4.5,7),bhDark);pole.position.set(x,2.25,z);scene.add(pole);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.22,8,8),new THREE.MeshBasicMaterial({color:0xffe7a6}));lamp.position.set(x,4.5,z);scene.add(lamp)}
+\n// Player avatar
 const player=new THREE.Group();const skin=new THREE.MeshStandardMaterial({color:0xc58e68}),shirt=new THREE.MeshStandardMaterial({color:0x263e55}),pants=new THREE.MeshStandardMaterial({color:0x202b32});const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.55,.9,4,8),shirt);torso.position.y=1.45;torso.castShadow=true;player.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),skin);head.position.y=2.35;head.castShadow=true;player.add(head);for(let s of [-1,1]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.65,3,7),pants);leg.position.set(s*.23,.55,0);leg.castShadow=true;player.add(leg)}player.position.set(0,0,-22);scene.add(player);
 let yaw=0,camDist=9,camPitch=.32,keys={},joy={x:0,y:0},running=false,vertical=0,grounded=true;const clock=new THREE.Clock();
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Shift')running=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key==='Shift')running=false});

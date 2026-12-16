@@ -7,7 +7,7 @@
 @media(max-width:800px),(pointer:coarse){.mobile,.actions{display:block}.actions{display:flex}.hint{bottom:160px;font-size:10px}.help{display:none}.pill{font-size:10px}}
 </style></head>
 <body><div id="game"></div><div class="loading" id="loading"><div><b>KULHUDHUFFUSHI</b>Building your island world…</div></div>
-<div id="hud"><div class="top"><div class="brand"><strong>KULHUDHUFFUSHI</strong><small>OPEN WORLD · BANDAARA HIYAA · PROTOTYPE 0.8</small></div><div class="pill" id="coords">Bandaara Hiyaa</div></div><div class="hint">Move with joystick / WASD · Drag screen to rotate camera · Shift / RUN to sprint</div><div class="help">Drag the world: orbit camera<br>Scroll: camera distance</div><div class="mobile" id="joystick"><div class="stick" id="stick"></div></div><div class="actions"><button id="run">RUN</button><button id="jump">JUMP</button></div></div>
+<div id="hud"><div class="top"><div class="brand"><strong>KULHUDHUFFUSHI</strong><small>OPEN WORLD · BANDAARA HIYAA · REALISM UPDATE 0.9</small></div><div class="pill" id="coords">Bandaara Hiyaa</div></div><div class="hint">Move with joystick / WASD · Drag screen to rotate camera · Shift / RUN to sprint</div><div class="help">Drag the world: orbit camera<br>Scroll: camera distance</div><div class="mobile" id="joystick"><div class="stick" id="stick"></div></div><div class="actions"><button id="run">RUN</button><button id="jump">JUMP</button></div></div>
 <script type="module">
 (async()=>{
 let THREE;
@@ -31,8 +31,8 @@ catch (err) {
   return;
 }
 const host=document.querySelector('#game');const scene=new THREE.Scene();scene.background=new THREE.Color(0x76c7d2);scene.fog=new THREE.Fog(0x76c7d2,170,430);
-const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,1000);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xd9f7ff,0x53684b,2));const sun=new THREE.DirectionalLight(0xfff0d1,2.2);sun.position.set(-100,150,80);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-180;sun.shadow.camera.right=180;sun.shadow.camera.top=180;sun.shadow.camera.bottom=-180;scene.add(sun);
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,1000);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd9f7ff,0x53684b,1.45));const sun=new THREE.DirectionalLight(0xfff0d1,3.0);sun.position.set(-100,150,80);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-180;sun.shadow.camera.right=180;sun.shadow.camera.top=180;sun.shadow.camera.bottom=-180;scene.add(sun);
 // Sea and shallow-water shelf
 const sea=new THREE.Mesh(new THREE.PlaneGeometry(1200,1200),new THREE.MeshStandardMaterial({color:0x087f9d,roughness:.34,metalness:.05}));sea.rotation.x=-Math.PI/2;sea.position.y=-1.8;scene.add(sea);
 const islandPts=[[-92,-54],[-78,-83],[-40,-96],[10,-91],[52,-78],[83,-48],[94,-10],[88,33],[65,67],[25,86],[-18,91],[-58,75],[-83,42],[-98,5]];
@@ -63,16 +63,32 @@ for(let i=0;i<270;i++){let x=(rand()-.5)*185,z=(rand()-.5)*180;if(inside(x,z)&&!
 // Mangrove clumps around lagoon
 for(let i=0;i<65;i++){let a=rand()*Math.PI*2,r=18+rand()*10;palm(-49+Math.cos(a)*r,20+Math.sin(a)*r,.55+rand()*.35)}
 
+// Procedural surface textures. Generated locally so the game does not depend on image downloads.
+function surfaceTexture(base, speckle, count=1800){
+ const cv=document.createElement('canvas');cv.width=cv.height=256;const cx=cv.getContext('2d');
+ cx.fillStyle=base;cx.fillRect(0,0,256,256);
+ let s=17;const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
+ for(let i=0;i<count;i++){const v=Math.floor(rnd()*speckle);cx.globalAlpha=.08+rnd()*.2;cx.fillStyle=v%2?'#ffffff':'#252525';cx.fillRect(rnd()*256,rnd()*256,1+rnd()*3,1+rnd()*3)}
+ cx.globalAlpha=1;const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+const plasterMap=surfaceTexture('#ddd8ca',24);plasterMap.repeat.set(2,2);
+const asphaltMap=surfaceTexture('#45494a',30,2600);asphaltMap.repeat.set(2,8);
+const concreteMap=surfaceTexture('#aaa99e',22,1400);concreteMap.repeat.set(2,2);
+const sandMap=surfaceTexture('#c6b68b',22,1900);sandMap.repeat.set(5,5);
+const bhPlasterMat=new THREE.MeshStandardMaterial({color:0xffffff,map:plasterMap,roughness:.96});
+const bhAsphaltMat=new THREE.MeshStandardMaterial({color:0xffffff,map:asphaltMap,roughness:1});
+const bhConcreteTextured=new THREE.MeshStandardMaterial({color:0xffffff,map:concreteMap,roughness:1});
+const bhSandTextured=new THREE.MeshStandardMaterial({color:0xffffff,map:sandMap,roughness:1});
 // BANDAARA HIYAA RAW HOUSES neighbourhood, scaled layout based on the user's Google Maps reference.
 // The housing rows, internal lanes and central landscaped court are a first playable blockout.
-const bhRoadMat=new THREE.MeshStandardMaterial({color:0x777b78,roughness:1});
-const bhConcrete=new THREE.MeshStandardMaterial({color:0xc8c6b9,roughness:.95});
-const bhWall=new THREE.MeshStandardMaterial({color:0xe2dfd2,roughness:.9});
+const bhRoadMat=bhAsphaltMat;
+const bhConcrete=bhConcreteTextured;
+const bhWall=bhPlasterMat;
 const bhRoof=new THREE.MeshStandardMaterial({color:0x8f9694,roughness:.95});
 const bhDark=new THREE.MeshStandardMaterial({color:0x343b3b,roughness:.9});
 const bhGlass=new THREE.MeshStandardMaterial({color:0x52747a,roughness:.35,metalness:.1});
 const bhGreen=new THREE.MeshStandardMaterial({color:0x527b43,roughness:1});
-const bhSand=new THREE.MeshStandardMaterial({color:0xc6b98e,roughness:1});
+const bhSand=bhSandTextured;
 function bhRoad(x,z,w,d){const m=new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),bhRoadMat);m.position.set(x,.05,z);m.receiveShadow=true;scene.add(m)}
 // Outer loop and the narrow lanes between each long housing row.
 bhRoad(0,-32,86,4.2);bhRoad(0,36,86,4.2);bhRoad(-42,2,4.2,68);bhRoad(42,2,4.2,68);
@@ -93,6 +109,9 @@ function rawHouseRow(cx,cz,units,unitW,unitD,angle=0){
   const house=new THREE.Group();
   // Two full storeys with a visible slab line between floors.
   const shell=new THREE.Mesh(new THREE.BoxGeometry(w,5.9,d),bhWall);shell.position.y=2.98;shell.castShadow=true;shell.receiveShadow=true;house.add(shell);
+  // Subtle vertical corner pilasters and a continuous mid-floor facade band.
+  for(const sx of [-1,1]){const pier=new THREE.Mesh(new THREE.BoxGeometry(.13,5.85,d+.08),trim);pier.position.set(sx*(w/2-.08),2.98,0);house.add(pier)}
+  const facadeBand=new THREE.Mesh(new THREE.BoxGeometry(w+.16,.12,d+.14),trim);facadeBand.position.y=3.18;house.add(facadeBand);
   const floorBand=new THREE.Mesh(new THREE.BoxGeometry(w+.12,.18,d+.12),trim);floorBand.position.y=3.05;house.add(floorBand);
   const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.3,.22,d+.3),bhRoof);roof.position.y=5.98;roof.castShadow=true;house.add(roof);
   for(const side of [-1,1]){
@@ -118,9 +137,13 @@ function rawHouseRow(cx,cz,units,unitW,unitD,angle=0){
     const win=new THREE.Mesh(new THREE.BoxGeometry(.08,1.12,1.25),windowMat);win.position.set(side*(w/2+.045),y,0);house.add(win);
    }
   }
+  // Roof parapet, rooftop water tank, vent pipe and small service box.
+  const roofBox=new THREE.Mesh(new THREE.BoxGeometry(.75,.48,.65),trim);roofBox.position.set(-w*.28,6.32,d*.22);house.add(roofBox);
+  const vent=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.65,8),bhDark);vent.position.set(-w*.28,6.85,d*.22);house.add(vent);
   // Roof parapet and rooftop water tank.
   const parapet=new THREE.Mesh(new THREE.BoxGeometry(w+.12,.32,.16),trim);parapet.position.set(0,6.22,-d/2+.08);house.add(parapet);
-  const tank=new THREE.Mesh(new THREE.CylinderGeometry(.46,.46,.72,12),bhConcrete);tank.position.set(w*.28,6.45,-d*.24);house.add(tank);
+  const tank=new THREE.Mesh(new THREE.CylinderGeometry(.46,.46,.72,12),new THREE.MeshStandardMaterial({color:0x8caaa9,roughness:.5}));tank.position.set(w*.28,6.45,-d*.24);house.add(tank);
+  const tankTop=new THREE.Mesh(new THREE.CylinderGeometry(.47,.47,.08,12),trim);tankTop.position.set(w*.28,6.85,-d*.24);house.add(tankTop);
   house.position.x=x;group.add(house);
  }
  group.position.set(cx,0,cz);group.rotation.y=angle;scene.add(group);
@@ -134,9 +157,20 @@ const court=new THREE.Mesh(new THREE.BoxGeometry(19,.14,17),bhConcrete);court.po
 const lawn=new THREE.Mesh(new THREE.CircleGeometry(6.2,32),bhGreen);lawn.rotation.x=-Math.PI/2;lawn.position.set(0,.21,22);scene.add(lawn);
 const planter=new THREE.Mesh(new THREE.TorusGeometry(6.2,.22,8,40),bhConcrete);planter.rotation.x=Math.PI/2;planter.position.set(0,.3,22);scene.add(planter);
 for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const tree=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,2,7),trunkMat);trunk.position.y=1;tree.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.05,9,7),bhGreen);crown.position.y=2.25;tree.add(crown);tree.position.set(Math.cos(a)*3.7,0,22+Math.sin(a)*3.7);scene.add(tree)}
+// Raised kerbs, short dashed lane guides and pedestrian crossings add scale to the estate.
+const curbMat=new THREE.MeshStandardMaterial({color:0xd2cdbd,roughness:1});
+function curb(x,z,w,d){const m=new THREE.Mesh(new THREE.BoxGeometry(w,.22,d),curbMat);m.position.set(x,.12,z);m.receiveShadow=true;scene.add(m)}
+curb(0,-29.65,85,.28);curb(0,33.65,85,.28);curb(-39.65,2,.28,63);curb(39.65,2,.28,63);
+const lanePaint=new THREE.MeshStandardMaterial({color:0xe7dfc8,roughness:1});
+for(let x=-36;x<=36;x+=7){const dash=new THREE.Mesh(new THREE.BoxGeometry(2.5,.025,.12),lanePaint);dash.position.set(x,.125,-10);scene.add(dash);const dash2=dash.clone();dash2.position.z=12;scene.add(dash2)}
+for(let z=-25;z<=29;z+=7){const dash=new THREE.Mesh(new THREE.BoxGeometry(.12,.025,2.5),lanePaint);dash.position.set(-14,.125,z);scene.add(dash);const dash2=dash.clone();dash2.position.x=14;scene.add(dash2)}
 // Streetlights at lane corners.
 for(const [x,z] of [[-37,-28],[37,-28],[-37,31],[37,31],[-18,-8],[18,-8],[-18,14],[18,14]]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,4.5,7),bhDark);pole.position.set(x,2.25,z);scene.add(pole);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.22,8,8),new THREE.MeshBasicMaterial({color:0xffe7a6}));lamp.position.set(x,4.5,z);scene.add(lamp)}
 
+// Small boundary walls and planted strips make the housing blocks feel inhabited.
+const fenceMat=new THREE.MeshStandardMaterial({color:0xbeb9a9,roughness:1});
+for(const z of [-30,34]){const wall=new THREE.Mesh(new THREE.BoxGeometry(72,.55,.22),fenceMat);wall.position.set(0,.3,z);scene.add(wall)}
+for(const x of [-40,40]){const wall=new THREE.Mesh(new THREE.BoxGeometry(.22,.55,56),fenceMat);wall.position.set(x,.3,2);scene.add(wall)}
 // Player avatar
 const player=new THREE.Group();const skin=new THREE.MeshStandardMaterial({color:0xc58e68}),shirt=new THREE.MeshStandardMaterial({color:0x263e55}),pants=new THREE.MeshStandardMaterial({color:0x202b32});const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.55,.9,4,8),shirt);torso.position.y=1.45;torso.castShadow=true;player.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),skin);head.position.y=2.35;head.castShadow=true;player.add(head);for(let s of [-1,1]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.65,3,7),pants);leg.position.set(s*.23,.55,0);leg.castShadow=true;player.add(leg)}player.position.set(0,0,-22);scene.add(player);
 let yaw=0,camDist=9,camPitch=.32,keys={},joy={x:0,y:0},running=false,vertical=0,grounded=true;const clock=new THREE.Clock();

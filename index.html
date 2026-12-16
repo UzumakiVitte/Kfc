@@ -7,7 +7,7 @@
 @media(max-width:800px),(pointer:coarse){.mobile,.actions{display:block}.actions{display:flex}.hint{bottom:160px;font-size:10px}.help{display:none}.pill{font-size:10px}}
 </style></head>
 <body><div id="game"></div><div class="loading" id="loading"><div><b>KULHUDHUFFUSHI</b>Building your island world…</div></div>
-<div id="hud"><div class="top"><div class="brand"><strong>KULHUDHUFFUSHI</strong><small>OPEN WORLD · BANDAARA HIYAA · WORLD EXPANSION 1.0</small></div><div class="pill" id="coords">Bandaara Hiyaa</div></div><div class="hint">Move with joystick / WASD · Drag screen to rotate camera · Shift / RUN to sprint</div><div class="help">Drag the world: orbit camera<br>Scroll: camera distance</div><div class="mobile" id="joystick"><div class="stick" id="stick"></div></div><div class="actions"><button id="run">RUN</button><button id="jump">JUMP</button></div></div>
+<div id="hud"><div class="top"><div class="brand"><strong>KULHUDHUFFUSHI</strong><small>OPEN WORLD · BANDAARA HIYAA · REALISM UPDATE 1.1</small></div><div class="pill" id="coords">Bandaara Hiyaa</div></div><div class="hint">Move with joystick / WASD · Drag screen to rotate camera · Shift / RUN to sprint</div><div class="help">Drag the world: orbit camera<br>Scroll: camera distance</div><div class="mobile" id="joystick"><div class="stick" id="stick"></div></div><div class="actions"><button id="run">RUN</button><button id="jump">JUMP</button></div></div>
 <script type="module">
 (async()=>{
 let THREE;
@@ -56,13 +56,30 @@ let seed=27;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/42949
 function inside(x,z){let c=false;for(let i=0,j=islandPts.length-1;i<islandPts.length;j=i++){const a=islandPts[i],b=islandPts[j];if(((a[1]>z)!==(b[1]>z))&&(x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0]))c=!c}return c}
 const buildingMat=()=>new THREE.MeshStandardMaterial({color:0xe4dfd0,roughness:.9});let count=0;
 for(let z=-78;z<=78;z+=7.5){for(let x=-86;x<=86;x+=8){let px=x+(rand()-.5)*3,pz=z+(rand()-.5)*3;if(!inside(px,pz))continue;if(px>-43&&px<43&&pz>-35&&pz<39)continue;if(Math.abs(px)<8||Math.abs(pz-8)<5||Math.abs(pz-48)<4||Math.abs(pz+43)<4||Math.abs(px+49)<18&&Math.abs(pz-20)<18)continue;if(rand()<.28)continue;const w=2.8+rand()*2.8,d=2.8+rand()*3.3,h=2.4+rand()*4.5;const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),buildingMat());body.position.y=h/2;body.castShadow=true;body.receiveShadow=true;g.add(body);const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.2,.35,d+.2),new THREE.MeshStandardMaterial({color:roofs[Math.floor(rand()*roofs.length)],roughness:.8}));roof.position.y=h+.12;roof.castShadow=true;g.add(roof);g.position.set(px,0,pz);g.rotation.y=(rand()-.5)*.25;scene.add(g);count++}}
-// Palm trees and low tropical canopy around the island and between houses
-const trunkMat=new THREE.MeshStandardMaterial({color:0x795638});const leafMat=new THREE.MeshStandardMaterial({color:0x246b3d,roughness:1,side:THREE.DoubleSide});
-function palm(x,z,scale=1){const g=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22*scale,.34*scale,4.4*scale,7),trunkMat);trunk.position.y=2.2*scale;trunk.castShadow=true;g.add(trunk);for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const leaf=new THREE.Mesh(new THREE.ConeGeometry(.42*scale,4.4*scale,5),leafMat);leaf.position.set(Math.cos(a)*1.45*scale,4.35*scale,Math.sin(a)*1.45*scale);leaf.rotation.z=-Math.cos(a)*.9;leaf.rotation.x=Math.sin(a)*.9;g.add(leaf)}g.position.set(x,0,z);scene.add(g)}
-for(let i=0;i<270;i++){let x=(rand()-.5)*185,z=(rand()-.5)*180;if(inside(x,z)&&!(x>-44&&x<44&&z>-36&&z<40)&&rand()<.78)palm(x,z,.65+rand()*.55)}
-// Mangrove clumps around lagoon
-for(let i=0;i<65;i++){let a=rand()*Math.PI*2,r=18+rand()*10;palm(-49+Math.cos(a)*r,20+Math.sin(a)*r,.55+rand()*.35)}
-
+// Realistic CC0 coconut palms. A small number of detailed meshes replaces hundreds of primitive trees.
+let GLTFLoaderClass=null;
+try { ({GLTFLoader:GLTFLoaderClass}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js')); } catch(e) { console.warn('GLTF loader unavailable',e); }
+const gltfLoader=GLTFLoaderClass?new GLTFLoaderClass():null;
+const palmUrl='https://cdn.mint.gg/owned-artifacts/8e3682817ae6257ad8068014018cf68763474c16a1012e605f82f0763c232825';
+const humanUrl='https://cdn.mint.gg/owned-artifacts/66a66d41a30b6a5bd779dc4ee29fdd227531e837ae01ad8a8e3ba9b9f8fb3c6b';
+const carUrl='https://cdn.mint.gg/owned-artifacts/9a5d9d6c8532f9ae7391380c3d319e448d6800640b55e2777061c0c5c4c6cb61';
+let palmTemplate=null,humanTemplate=null,carTemplate=null;
+if(gltfLoader){
+ const loadAsset=async(url)=>{const gltf=await gltfLoader.loadAsync(url);gltf.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.DoubleSide}}});return gltf.scene};
+ try { palmTemplate=await loadAsset(palmUrl);palmTemplate.scale.setScalar(5.5); } catch(e){console.warn('Palm asset failed',e)}
+ try { humanTemplate=await loadAsset(humanUrl); } catch(e){console.warn('Human asset failed',e)}
+ try { carTemplate=await loadAsset(carUrl);carTemplate.scale.setScalar(2.1); } catch(e){console.warn('Car asset failed',e)}
+}
+function placePalm(x,z,scale=1){if(!palmTemplate)return;const tree=palmTemplate.clone(true);tree.scale.multiplyScalar(scale);tree.position.set(x,0,z);tree.rotation.y=rand()*Math.PI*2;scene.add(tree)}
+if(palmTemplate){
+ for(let i=0;i<38;i++){let x=(rand()-.5)*185,z=(rand()-.5)*180;if(inside(x,z)&&!(x>-44&&x<44&&z>-36&&z<40)&&rand()<.82)placePalm(x,z,.82+rand()*.35)}
+ for(let i=0;i<24;i++){let a=rand()*Math.PI*2,r=18+rand()*10;placePalm(-49+Math.cos(a)*r,20+Math.sin(a)*r,.65+rand()*.2)}
+}else{
+ // Small fallback set only if the external CC0 model host is unavailable.
+ const trunkMat=new THREE.MeshStandardMaterial({color:0x795638}),leafMat=new THREE.MeshStandardMaterial({color:0x246b3d,roughness:1,side:THREE.DoubleSide});
+ function fallbackPalm(x,z){const g=new THREE.Group(),t=new THREE.Mesh(new THREE.CylinderGeometry(.2,.3,5,9),trunkMat);t.position.y=2.5;g.add(t);for(let i=0;i<7;i++){const a=i*Math.PI*2/7,l=new THREE.Mesh(new THREE.ConeGeometry(.32,4.6,7),leafMat);l.position.set(Math.cos(a)*1.4,4.7,Math.sin(a)*1.4);l.rotation.z=-Math.cos(a)*.8;l.rotation.x=Math.sin(a)*.8;g.add(l)}g.position.set(x,0,z);scene.add(g)}
+ for(let i=0;i<35;i++){let x=(rand()-.5)*185,z=(rand()-.5)*180;if(inside(x,z)&&!(x>-44&&x<44&&z>-36&&z<40))fallbackPalm(x,z)}
+}
 // Procedural surface textures. Generated locally so the game does not depend on image downloads.
 function surfaceTexture(base, speckle, count=1800){
  const cv=document.createElement('canvas');cv.width=cv.height=256;const cx=cv.getContext('2d');
@@ -200,24 +217,20 @@ for(const z of [-30,34]){const wall=new THREE.Mesh(new THREE.BoxGeometry(72,.55,
 for(const x of [-40,40]){const wall=new THREE.Mesh(new THREE.BoxGeometry(.22,.55,56),fenceMat);wall.position.set(x,.3,2);scene.add(wall)}
 
 const player=new THREE.Group();const skin=new THREE.MeshStandardMaterial({color:0xc58e68}),shirt=new THREE.MeshStandardMaterial({color:0x263e55}),pants=new THREE.MeshStandardMaterial({color:0x202b32});const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.55,.9,4,8),shirt);torso.position.y=1.45;torso.castShadow=true;player.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),skin);head.position.y=2.35;head.castShadow=true;player.add(head);const playerLegs=[],playerArms=[];for(let s of [-1,1]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.65,3,7),pants);leg.position.set(s*.23,.55,0);leg.castShadow=true;player.add(leg);playerLegs.push(leg);const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.62,3,7),shirt);arm.position.set(s*.62,1.48,0);arm.rotation.z=-s*.12;arm.castShadow=true;player.add(arm);playerArms.push(arm)}player.position.set(0,0,-22);scene.add(player);
-// Pedestrians with simple walking animation.
-const pedestrians=[];const peopleColors=[0x315b78,0x8c4938,0x4b7650,0xd2b77c,0x55536f,0xeeeeE0];
-const pedPantsMat=new THREE.MeshStandardMaterial({color:0x30383b,roughness:1});
-for(let i=0;i<12;i++){
- const person=new THREE.Group(),shirtMat=new THREE.MeshStandardMaterial({color:peopleColors[i%peopleColors.length],roughness:.9});
- const body=new THREE.Mesh(new THREE.CapsuleGeometry(.28,.62,3,7),shirtMat);body.position.y=1.15;person.add(body);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),skin);head.position.y=1.72;person.add(head);
- const legs=[];for(const side of [-1,1]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.48,3,6),pedPantsMat);leg.position.set(side*.12,.48,0);person.add(leg);legs.push(leg)}
- const px=-33+rand()*66,pz=-28+rand()*56;person.position.set(px,0,pz);scene.add(person);pedestrians.push({person,legs,phase:rand()*6.28,originX:px,originZ:pz});
+// Realistic CC0 static human figures and detailed compact cars.
+const pedestrians=[];
+if(humanTemplate){
+ const spots=[[-24,-25],[-8,-25],[20,-25],[34,-8],[-34,7],[-20,18],[9,18],[30,27],[-39,43],[38,-38]];
+ for(let i=0;i<spots.length;i++){const person=humanTemplate.clone(true);person.position.set(spots[i][0],0,spots[i][1]);person.rotation.y=(i%4)*Math.PI/2;person.scale.setScalar(.98);scene.add(person);pedestrians.push(person)}
 }
-// Local traffic and parked vehicles.
 const carBodies=[];
 function makeCar(x,z,angle,color,moving=false){
+ if(carTemplate){
+  const car=carTemplate.clone(true);car.position.set(x,0,z);car.rotation.y=angle;scene.add(car);carBodies.push({car,wheels:[],moving,speed:3.2+rand()*1.8});return;
+ }
  const car=new THREE.Group(),paint=new THREE.MeshStandardMaterial({color,metalness:.22,roughness:.48});
- furnitureBox(car,2.05,.72,4.05,paint,0,.72,0);
- furnitureBox(car,1.68,.78,2.05,new THREE.MeshStandardMaterial({color:0x45616a,metalness:.15,roughness:.3}),0,1.42,-.18);
- const wheels=[];for(const wx of [-.94,.94])for(const wz of [-1.28,1.28]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.2,12),new THREE.MeshStandardMaterial({color:0x202326}));wheel.rotation.z=Math.PI/2;wheel.position.set(wx,.38,wz);car.add(wheel);wheels.push(wheel)}
- car.position.set(x,0,z);car.rotation.y=angle;scene.add(car);carBodies.push({car,wheels,moving,speed:3.2+rand()*1.8});
+ furnitureBox(car,2.05,.72,4.05,paint,0,.72,0);furnitureBox(car,1.68,.78,2.05,new THREE.MeshStandardMaterial({color:0x45616a,metalness:.15,roughness:.3}),0,1.42,-.18);
+ car.position.set(x,0,z);car.rotation.y=angle;scene.add(car);carBodies.push({car,wheels:[],moving,speed:3.2+rand()*1.8});
 }
 makeCar(-27,-42,Math.PI/2,0xc5d0d3);makeCar(25,-42,Math.PI/2,0x2d5268);makeCar(-31,49,Math.PI/2,0xb7b7aa);makeCar(29,49,Math.PI/2,0x8a493b);
 makeCar(-28,-43,Math.PI/2,0xd7dedb,true);makeCar(31,49,Math.PI/2,0x496b52,true);
@@ -236,10 +249,8 @@ document.querySelector('#run').addEventListener('pointerdown',()=>running=true);
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
  // Reveal the furnished house cutaway only when the player is nearby.
  for(const h of houseInteriors){const near=Math.hypot(player.position.x-h.worldX,player.position.z-h.worldZ)<8;h.shell.visible=!near;h.roof.visible=!near;h.interior.visible=near}
- // Walk pedestrians along short neighborhood paths.
- for(const p of pedestrians){p.phase+=dt*3;p.person.position.x=p.originX+Math.sin(p.phase*.22)*5;p.person.position.z=p.originZ+Math.cos(p.phase*.22)*2;p.person.rotation.y=Math.atan2(Math.cos(p.phase*.22)*2,Math.cos(p.phase*.22)*5);p.legs[0].rotation.x=Math.sin(p.phase)*.55;p.legs[1].rotation.x=-Math.sin(p.phase)*.55}
  // Slow traffic rolls along the wider town roads.
- for(const v of carBodies){if(v.moving){v.car.position.x+=v.speed*dt;if(v.car.position.x>42)v.car.position.x=-42}for(const wheel of v.wheels)wheel.rotation.x+=v.moving?dt*5:0}
+ for(const v of carBodies){if(v.moving){v.car.position.x+=v.speed*dt;if(v.car.position.x>42)v.car.position.x=-42}}
 let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y;let side=(keys.a?1:0)-(keys.d?1:0)+(keys.arrowright?1:0)-(keys.arrowleft?1:0)+joy.x;const mag=Math.hypot(f,side);if(mag>1){f/=mag;side/=mag}const speed=running?15:8;const forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));player.position.addScaledVector(forward,f*speed*dt);player.position.addScaledVector(right,side*speed*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-104,104);player.position.z=THREE.MathUtils.clamp(player.position.z,-104,104);if(mag>.05)player.rotation.y=Math.atan2(side,f)+yaw;const walkSwing=mag>.05?Math.sin(clock.elapsedTime*(running?13:8))*.62:0;playerLegs[0].rotation.x=walkSwing;playerLegs[1].rotation.x=-walkSwing;playerArms[0].rotation.x=-walkSwing*.7;playerArms[1].rotation.x=walkSwing*.7;
 vertical-=18*dt;player.position.y+=vertical*dt;if(player.position.y<0){player.position.y=0;vertical=0;grounded=true}const target=new THREE.Vector3(player.position.x,player.position.y+1.5,player.position.z);const horizontal=camDist*Math.cos(camPitch);const camOffset=new THREE.Vector3(-Math.sin(yaw)*horizontal,camDist*Math.sin(camPitch)+2,-Math.cos(yaw)*horizontal);camera.position.lerp(target.clone().add(camOffset),1-Math.pow(.001,dt));camera.lookAt(target);document.querySelector('#coords').textContent=`${Math.round(player.position.x)}m · ${Math.round(player.position.z)}m · ${count} buildings`;renderer.render(scene,camera)}animate();document.querySelector('#loading').style.display='none';
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});

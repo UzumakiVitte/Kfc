@@ -97,6 +97,14 @@ bhRoad(0,-10,78,3.2);bhRoad(0,12,78,3.2);bhRoad(-14,2,3.0,45);bhRoad(14,2,3.0,45
 const bhVerge=new THREE.Mesh(new THREE.BoxGeometry(82,.08,64),bhSand);bhVerge.position.set(0,-.03,2);scene.add(bhVerge);
 // Re-lay roads above the verge so the lanes stay clear.
 bhRoad(0,-32,86,4.2);bhRoad(0,36,86,4.2);bhRoad(-42,2,4.2,68);bhRoad(42,2,4.2,68);bhRoad(0,-10,78,3.2);bhRoad(0,12,78,3.2);bhRoad(-14,2,3,45);bhRoad(14,2,3,45);
+// Furnishing materials and storage initialized before house generation.
+const houseInteriors=[];
+const woodMat=new THREE.MeshStandardMaterial({color:0x8b6548,roughness:.8});
+const fabricMat=new THREE.MeshStandardMaterial({color:0x697d80,roughness:1});
+const interiorWallMat=new THREE.MeshStandardMaterial({color:0xe8e0ce,roughness:1});
+const warmLightMat=new THREE.MeshStandardMaterial({color:0xffdca0,emissive:0xffb85c,emissiveIntensity:.45});
+function furnitureBox(parent,w,h,d,mat,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);parent.add(m);return m}
+
 function rawHouseRow(cx,cz,units,unitW,unitD,angle=0){
  const group=new THREE.Group();
  const trim=new THREE.MeshStandardMaterial({color:0xb8b5a8,roughness:.9});
@@ -191,15 +199,29 @@ const fenceMat=new THREE.MeshStandardMaterial({color:0xbeb9a9,roughness:1});
 for(const z of [-30,34]){const wall=new THREE.Mesh(new THREE.BoxGeometry(72,.55,.22),fenceMat);wall.position.set(0,.3,z);scene.add(wall)}
 for(const x of [-40,40]){const wall=new THREE.Mesh(new THREE.BoxGeometry(.22,.55,56),fenceMat);wall.position.set(x,.3,2);scene.add(wall)}
 
-// Enterable-looking cutaway interiors, furnishings, and house lighting.
-const houseInteriors=[];
-const woodMat=new THREE.MeshStandardMaterial({color:0x8b6548,roughness:.8});
-const fabricMat=new THREE.MeshStandardMaterial({color:0x697d80,roughness:1});
-const interiorWallMat=new THREE.MeshStandardMaterial({color:0xe8e0ce,roughness:1});
-const warmLightMat=new THREE.MeshStandardMaterial({color:0xffdca0,emissive:0xffb85c,emissiveIntensity:.45});
-function furnitureBox(parent,w,h,d,mat,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);parent.add(m);return m}
-
 const player=new THREE.Group();const skin=new THREE.MeshStandardMaterial({color:0xc58e68}),shirt=new THREE.MeshStandardMaterial({color:0x263e55}),pants=new THREE.MeshStandardMaterial({color:0x202b32});const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.55,.9,4,8),shirt);torso.position.y=1.45;torso.castShadow=true;player.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),skin);head.position.y=2.35;head.castShadow=true;player.add(head);for(let s of [-1,1]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.65,3,7),pants);leg.position.set(s*.23,.55,0);leg.castShadow=true;player.add(leg)}player.position.set(0,0,-22);scene.add(player);
+// Pedestrians with simple walking animation.
+const pedestrians=[];const peopleColors=[0x315b78,0x8c4938,0x4b7650,0xd2b77c,0x55536f,0xeeeeE0];
+const pedPantsMat=new THREE.MeshStandardMaterial({color:0x30383b,roughness:1});
+for(let i=0;i<12;i++){
+ const person=new THREE.Group(),shirtMat=new THREE.MeshStandardMaterial({color:peopleColors[i%peopleColors.length],roughness:.9});
+ const body=new THREE.Mesh(new THREE.CapsuleGeometry(.28,.62,3,7),shirtMat);body.position.y=1.15;person.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),skin);head.position.y=1.72;person.add(head);
+ const legs=[];for(const side of [-1,1]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.48,3,6),pedPantsMat);leg.position.set(side*.12,.48,0);person.add(leg);legs.push(leg)}
+ const px=-33+rand()*66,pz=-28+rand()*56;person.position.set(px,0,pz);scene.add(person);pedestrians.push({person,legs,phase:rand()*6.28,originX:px,originZ:pz});
+}
+// Local traffic and parked vehicles.
+const carBodies=[];
+function makeCar(x,z,angle,color,moving=false){
+ const car=new THREE.Group(),paint=new THREE.MeshStandardMaterial({color,metalness:.22,roughness:.48});
+ furnitureBox(car,2.05,.72,4.05,paint,0,.72,0);
+ furnitureBox(car,1.68,.78,2.05,new THREE.MeshStandardMaterial({color:0x45616a,metalness:.15,roughness:.3}),0,1.42,-.18);
+ const wheels=[];for(const wx of [-.94,.94])for(const wz of [-1.28,1.28]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.2,12),new THREE.MeshStandardMaterial({color:0x202326}));wheel.rotation.z=Math.PI/2;wheel.position.set(wx,.38,wz);car.add(wheel);wheels.push(wheel)}
+ car.position.set(x,0,z);car.rotation.y=angle;scene.add(car);carBodies.push({car,wheels,moving,speed:3.2+rand()*1.8});
+}
+makeCar(-27,-42,Math.PI/2,0xc5d0d3);makeCar(25,-42,Math.PI/2,0x2d5268);makeCar(-31,49,Math.PI/2,0xb7b7aa);makeCar(29,49,Math.PI/2,0x8a493b);
+makeCar(-28,-43,Math.PI/2,0xd7dedb,true);makeCar(31,49,Math.PI/2,0x496b52,true);
+
 let yaw=0,camDist=9,camPitch=.32,keys={},joy={x:0,y:0},running=false,vertical=0,grounded=true;const clock=new THREE.Clock();
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Shift')running=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key==='Shift')running=false});
 let dragging=false,lastX=0,lastY=0,lookPointer=null;

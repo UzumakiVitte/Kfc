@@ -7,7 +7,7 @@
 @media(max-width:800px),(pointer:coarse){.mobile,.actions{display:block}.actions{display:flex}.hint{bottom:160px;font-size:10px}.help{display:none}.pill{font-size:10px}}
 </style></head>
 <body><div id="game"></div><div class="loading" id="loading"><div><b>KULHUDHUFFUSHI</b>Building your island world…</div></div>
-<div id="hud"><div class="top"><div class="brand"><strong>KULHUDHUFFUSHI</strong><small>OPEN WORLD · BANDAARA HIYAA · REALISM UPDATE 0.9</small></div><div class="pill" id="coords">Bandaara Hiyaa</div></div><div class="hint">Move with joystick / WASD · Drag screen to rotate camera · Shift / RUN to sprint</div><div class="help">Drag the world: orbit camera<br>Scroll: camera distance</div><div class="mobile" id="joystick"><div class="stick" id="stick"></div></div><div class="actions"><button id="run">RUN</button><button id="jump">JUMP</button></div></div>
+<div id="hud"><div class="top"><div class="brand"><strong>KULHUDHUFFUSHI</strong><small>OPEN WORLD · BANDAARA HIYAA · WORLD EXPANSION 1.0</small></div><div class="pill" id="coords">Bandaara Hiyaa</div></div><div class="hint">Move with joystick / WASD · Drag screen to rotate camera · Shift / RUN to sprint</div><div class="help">Drag the world: orbit camera<br>Scroll: camera distance</div><div class="mobile" id="joystick"><div class="stick" id="stick"></div></div><div class="actions"><button id="run">RUN</button><button id="jump">JUMP</button></div></div>
 <script type="module">
 (async()=>{
 let THREE;
@@ -109,11 +109,30 @@ function rawHouseRow(cx,cz,units,unitW,unitD,angle=0){
   const house=new THREE.Group();
   // Two full storeys with a visible slab line between floors.
   const shell=new THREE.Mesh(new THREE.BoxGeometry(w,5.9,d),bhWall);shell.position.y=2.98;shell.castShadow=true;shell.receiveShadow=true;house.add(shell);
+  // Furnished two-floor interior. The outer shell fades away when approached for a cutaway view.
+  const interior=new THREE.Group();house.add(interior);
+  const floor1=furnitureBox(interior,w-.18,.12,d-.18,bhConcrete,0,.12,0);
+  const floor2=furnitureBox(interior,w-.18,.12,d-.18,bhConcrete,0,3.08,0);
+  const roomWall=new THREE.MeshStandardMaterial({color:0xd8d0bf,roughness:1});
+  for(const y of [1.65,4.55]){
+   furnitureBox(interior,.12,2.8,d-.5,roomWall,-w*.24,y,0);
+   furnitureBox(interior,.12,2.8,d-.5,roomWall,w*.24,y,0);
+   // Beds, bedside tables, wardrobe, sofa and dining table.
+   furnitureBox(interior,1.65,.28,2.25,woodMat,-w*.22,y-1.05,-d*.2);
+   furnitureBox(interior,1.5,.42,.35,fabricMat,-w*.22,y-.72,-d*.2-0.9);
+   furnitureBox(interior,.55,.55,.55,woodMat,w*.25,y-.95,-d*.25);
+   furnitureBox(interior,1.35,1.8,.65,woodMat,w*.25,y-.05,d*.25);
+   furnitureBox(interior,1.55,.18,1.0,woodMat,0,y-.95,d*.18);
+   for(const sx of [-.58,.58])furnitureBox(interior,.12,.72,.12,woodMat,sx,y-1.35,d*.18);
+   const lamp=new THREE.PointLight(0xffd69a,.42,7);lamp.position.set(0,y+.05,0);interior.add(lamp);
+   const shade=furnitureBox(interior,.34,.12,.34,warmLightMat,0,y+1.25,0);
+  }
+  houseInteriors.push({shell,roof:null,interior,worldX:cx+x,worldZ:cz});
   // Subtle vertical corner pilasters and a continuous mid-floor facade band.
   for(const sx of [-1,1]){const pier=new THREE.Mesh(new THREE.BoxGeometry(.13,5.85,d+.08),trim);pier.position.set(sx*(w/2-.08),2.98,0);house.add(pier)}
   const facadeBand=new THREE.Mesh(new THREE.BoxGeometry(w+.16,.12,d+.14),trim);facadeBand.position.y=3.18;house.add(facadeBand);
   const floorBand=new THREE.Mesh(new THREE.BoxGeometry(w+.12,.18,d+.12),trim);floorBand.position.y=3.05;house.add(floorBand);
-  const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.3,.22,d+.3),bhRoof);roof.position.y=5.98;roof.castShadow=true;house.add(roof);
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.3,.22,d+.3),bhRoof);roof.position.y=5.98;roof.castShadow=true;house.add(roof);houseInteriors[houseInteriors.length-1].roof=roof;
   for(const side of [-1,1]){
    // Ground-floor entrance and two windows.
    const door=new THREE.Mesh(new THREE.BoxGeometry(.95,2.15,.10),doorMat);door.position.set(0,1.08,side*(d/2+.055));house.add(door);
@@ -171,7 +190,15 @@ for(const [x,z] of [[-37,-28],[37,-28],[-37,31],[37,31],[-18,-8],[18,-8],[-18,14
 const fenceMat=new THREE.MeshStandardMaterial({color:0xbeb9a9,roughness:1});
 for(const z of [-30,34]){const wall=new THREE.Mesh(new THREE.BoxGeometry(72,.55,.22),fenceMat);wall.position.set(0,.3,z);scene.add(wall)}
 for(const x of [-40,40]){const wall=new THREE.Mesh(new THREE.BoxGeometry(.22,.55,56),fenceMat);wall.position.set(x,.3,2);scene.add(wall)}
-// Player avatar
+
+// Enterable-looking cutaway interiors, furnishings, and house lighting.
+const houseInteriors=[];
+const woodMat=new THREE.MeshStandardMaterial({color:0x8b6548,roughness:.8});
+const fabricMat=new THREE.MeshStandardMaterial({color:0x697d80,roughness:1});
+const interiorWallMat=new THREE.MeshStandardMaterial({color:0xe8e0ce,roughness:1});
+const warmLightMat=new THREE.MeshStandardMaterial({color:0xffdca0,emissive:0xffb85c,emissiveIntensity:.45});
+function furnitureBox(parent,w,h,d,mat,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);parent.add(m);return m}
+
 const player=new THREE.Group();const skin=new THREE.MeshStandardMaterial({color:0xc58e68}),shirt=new THREE.MeshStandardMaterial({color:0x263e55}),pants=new THREE.MeshStandardMaterial({color:0x202b32});const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.55,.9,4,8),shirt);torso.position.y=1.45;torso.castShadow=true;player.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),skin);head.position.y=2.35;head.castShadow=true;player.add(head);for(let s of [-1,1]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.65,3,7),pants);leg.position.set(s*.23,.55,0);leg.castShadow=true;player.add(leg)}player.position.set(0,0,-22);scene.add(player);
 let yaw=0,camDist=9,camPitch=.32,keys={},joy={x:0,y:0},running=false,vertical=0,grounded=true;const clock=new THREE.Clock();
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Shift')running=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key==='Shift')running=false});
@@ -184,7 +211,14 @@ renderer.domElement.addEventListener('pointerup',stopLook);renderer.domElement.a
 renderer.domElement.addEventListener('wheel',e=>{camDist=THREE.MathUtils.clamp(camDist+e.deltaY*.01,5,17)});
 const joyEl=document.querySelector('#joystick'),stick=document.querySelector('#stick');let joyOn=false;joyEl.addEventListener('pointerdown',e=>{joyOn=true;joyEl.setPointerCapture(e.pointerId);moveJoy(e)});joyEl.addEventListener('pointermove',e=>{if(joyOn)moveJoy(e)});joyEl.addEventListener('pointerup',()=>{joyOn=false;joy.x=joy.y=0;stick.style.transform='translate(0,0)'});function moveJoy(e){const r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,l=Math.hypot(dx,dy),m=42;if(l>m){dx=dx/l*m;dy=dy/l*m}joy.x=dx/m;joy.y=dy/m;stick.style.transform=`translate(${dx}px,${dy}px)`}
 document.querySelector('#run').addEventListener('pointerdown',()=>running=true);document.querySelector('#run').addEventListener('pointerup',()=>running=false);document.querySelector('#jump').addEventListener('pointerdown',()=>{if(grounded){vertical=7;grounded=false}});
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y;let side=(keys.a?1:0)-(keys.d?1:0)+(keys.arrowright?1:0)-(keys.arrowleft?1:0)+joy.x;const mag=Math.hypot(f,side);if(mag>1){f/=mag;side/=mag}const speed=running?15:8;const forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));player.position.addScaledVector(forward,f*speed*dt);player.position.addScaledVector(right,side*speed*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-104,104);player.position.z=THREE.MathUtils.clamp(player.position.z,-104,104);if(mag>.05)player.rotation.y=Math.atan2(side,f)+yaw;
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
+ // Reveal the furnished house cutaway only when the player is nearby.
+ for(const h of houseInteriors){const near=Math.hypot(player.position.x-h.worldX,player.position.z-h.worldZ)<8;h.shell.visible=!near;h.roof.visible=!near;h.interior.visible=near}
+ // Walk pedestrians along short neighborhood paths.
+ for(const p of pedestrians){p.phase+=dt*3;p.person.position.x=p.originX+Math.sin(p.phase*.22)*5;p.person.position.z=p.originZ+Math.cos(p.phase*.22)*2;p.person.rotation.y=Math.atan2(Math.cos(p.phase*.22)*2,Math.cos(p.phase*.22)*5);p.legs[0].rotation.x=Math.sin(p.phase)*.55;p.legs[1].rotation.x=-Math.sin(p.phase)*.55}
+ // Slow traffic rolls along the wider town roads.
+ for(const v of carBodies){if(v.moving){v.car.position.x+=v.speed*dt;if(v.car.position.x>42)v.car.position.x=-42}for(const wheel of v.wheels)wheel.rotation.x+=v.moving?dt*5:0}
+let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y;let side=(keys.a?1:0)-(keys.d?1:0)+(keys.arrowright?1:0)-(keys.arrowleft?1:0)+joy.x;const mag=Math.hypot(f,side);if(mag>1){f/=mag;side/=mag}const speed=running?15:8;const forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));player.position.addScaledVector(forward,f*speed*dt);player.position.addScaledVector(right,side*speed*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-104,104);player.position.z=THREE.MathUtils.clamp(player.position.z,-104,104);if(mag>.05)player.rotation.y=Math.atan2(side,f)+yaw;
 vertical-=18*dt;player.position.y+=vertical*dt;if(player.position.y<0){player.position.y=0;vertical=0;grounded=true}const target=new THREE.Vector3(player.position.x,player.position.y+1.5,player.position.z);const horizontal=camDist*Math.cos(camPitch);const camOffset=new THREE.Vector3(-Math.sin(yaw)*horizontal,camDist*Math.sin(camPitch)+2,-Math.cos(yaw)*horizontal);camera.position.lerp(target.clone().add(camOffset),1-Math.pow(.001,dt));camera.lookAt(target);document.querySelector('#coords').textContent=`${Math.round(player.position.x)}m · ${Math.round(player.position.z)}m · ${count} buildings`;renderer.render(scene,camera)}animate();document.querySelector('#loading').style.display='none';
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 })().catch(err=>{const l=document.querySelector('#loading');l.innerHTML='<div style="max-width:320px;padding:24px;text-align:center;color:#c8eeee"><b>GAME ERROR</b><p>'+String(err).replace(/[<>&]/g,'')+'</p></div>';});

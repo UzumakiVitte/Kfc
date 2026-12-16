@@ -20,7 +20,7 @@ async function loadThree(url, ms=12000){
   ]);
 }
 try {
-  try { THREE = await loadThree('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'); }
+  try { THREE = await loadThree('https://esm.sh/three@0.160.0'); }
   catch(firstError) {
     loading.innerHTML = '<div style="text-align:center;color:#c8eeee"><b style="display:block;letter-spacing:.16em;margin-bottom:8px">RETRYING ENGINE</b>Trying another connection…</div>';
     THREE = await loadThree('https://unpkg.com/three@0.160.0/build/three.module.js');
@@ -31,7 +31,7 @@ catch (err) {
   return;
 }
 const host=document.querySelector('#game');const scene=new THREE.Scene();scene.background=new THREE.Color(0x76c7d2);scene.fog=new THREE.Fog(0x76c7d2,170,430);
-const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,1000);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;host.appendChild(renderer.domElement);
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,1000);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;host.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xd9f7ff,0x53684b,1.45));const sun=new THREE.DirectionalLight(0xfff0d1,3.0);sun.position.set(-100,150,80);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-180;sun.shadow.camera.right=180;sun.shadow.camera.top=180;sun.shadow.camera.bottom=-180;scene.add(sun);
 // Sea and shallow-water shelf
 const sea=new THREE.Mesh(new THREE.PlaneGeometry(1200,1200),new THREE.MeshStandardMaterial({color:0x087f9d,roughness:.34,metalness:.05}));sea.rotation.x=-Math.PI/2;sea.position.y=-1.8;scene.add(sea);
@@ -58,7 +58,7 @@ const buildingMat=()=>new THREE.MeshStandardMaterial({color:0xe4dfd0,roughness:.
 for(let z=-78;z<=78;z+=7.5){for(let x=-86;x<=86;x+=8){let px=x+(rand()-.5)*3,pz=z+(rand()-.5)*3;if(!inside(px,pz))continue;if(px>-43&&px<43&&pz>-35&&pz<39)continue;if(Math.abs(px)<8||Math.abs(pz-8)<5||Math.abs(pz-48)<4||Math.abs(pz+43)<4||Math.abs(px+49)<18&&Math.abs(pz-20)<18)continue;if(rand()<.28)continue;const w=2.8+rand()*2.8,d=2.8+rand()*3.3,h=2.4+rand()*4.5;const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),buildingMat());body.position.y=h/2;body.castShadow=true;body.receiveShadow=true;g.add(body);const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.2,.35,d+.2),new THREE.MeshStandardMaterial({color:roofs[Math.floor(rand()*roofs.length)],roughness:.8}));roof.position.y=h+.12;roof.castShadow=true;g.add(roof);g.position.set(px,0,pz);g.rotation.y=(rand()-.5)*.25;scene.add(g);count++}}
 // Realistic CC0 coconut palms. A small number of detailed meshes replaces hundreds of primitive trees.
 let GLTFLoaderClass=null;
-try { ({GLTFLoader:GLTFLoaderClass}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js')); } catch(e) { console.warn('GLTF loader unavailable',e); }
+try { ({GLTFLoader:GLTFLoaderClass}=await import('https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js')); } catch(e) { console.warn('GLTF loader unavailable',e); }
 const gltfLoader=GLTFLoaderClass?new GLTFLoaderClass():null;
 const palmUrl='https://cdn.mint.gg/owned-artifacts/8e3682817ae6257ad8068014018cf68763474c16a1012e605f82f0763c232825';
 const humanUrl='https://cdn.mint.gg/owned-artifacts/66a66d41a30b6a5bd779dc4ee29fdd227531e837ae01ad8a8e3ba9b9f8fb3c6b';

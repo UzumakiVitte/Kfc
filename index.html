@@ -109,7 +109,8 @@ const planter=new THREE.Mesh(new THREE.TorusGeometry(6.2,.22,8,40),bhConcrete);p
 for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const tree=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,2,7),trunkMat);trunk.position.y=1;tree.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.05,9,7),bhGreen);crown.position.y=2.25;tree.add(crown);tree.position.set(Math.cos(a)*3.7,0,22+Math.sin(a)*3.7);scene.add(tree)}
 // Streetlights at lane corners.
 for(const [x,z] of [[-37,-28],[37,-28],[-37,31],[37,31],[-18,-8],[18,-8],[-18,14],[18,14]]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,4.5,7),bhDark);pole.position.set(x,2.25,z);scene.add(pole);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.22,8,8),new THREE.MeshBasicMaterial({color:0xffe7a6}));lamp.position.set(x,4.5,z);scene.add(lamp)}
-\n// Player avatar
+
+// Player avatar
 const player=new THREE.Group();const skin=new THREE.MeshStandardMaterial({color:0xc58e68}),shirt=new THREE.MeshStandardMaterial({color:0x263e55}),pants=new THREE.MeshStandardMaterial({color:0x202b32});const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.55,.9,4,8),shirt);torso.position.y=1.45;torso.castShadow=true;player.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),skin);head.position.y=2.35;head.castShadow=true;player.add(head);for(let s of [-1,1]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.65,3,7),pants);leg.position.set(s*.23,.55,0);leg.castShadow=true;player.add(leg)}player.position.set(0,0,-22);scene.add(player);
 let yaw=0,camDist=9,camPitch=.32,keys={},joy={x:0,y:0},running=false,vertical=0,grounded=true;const clock=new THREE.Clock();
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Shift')running=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key==='Shift')running=false});

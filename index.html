@@ -7,7 +7,7 @@
 @media(max-width:800px),(pointer:coarse){.mobile,.actions{display:block}.actions{display:flex}.hint{bottom:160px;font-size:10px}.help{display:none}.pill{font-size:10px}}
 </style></head>
 <body><div id="game"></div><div class="loading" id="loading"><div><b>KULHUDHUFFUSHI</b>Building your island world…</div></div>
-<div id="hud"><div class="top"><div class="brand"><strong>KULHUDHUFFUSHI</strong><small>OPEN WORLD · BANDAARA HIYAA · PROTOTYPE 0.3</small></div><div class="pill" id="coords">Bandaara Hiyaa</div></div><div class="hint">Move with joystick / WASD · Drag screen to rotate camera · Shift / RUN to sprint</div><div class="help">Drag the world: orbit camera<br>Scroll: camera distance</div><div class="mobile" id="joystick"><div class="stick" id="stick"></div></div><div class="actions"><button id="run">RUN</button><button id="jump">JUMP</button></div></div>
+<div id="hud"><div class="top"><div class="brand"><strong>KULHUDHUFFUSHI</strong><small>OPEN WORLD · BANDAARA HIYAA · PROTOTYPE 0.4</small></div><div class="pill" id="coords">Bandaara Hiyaa</div></div><div class="hint">Move with joystick / WASD · Drag screen to rotate camera · Shift / RUN to sprint</div><div class="help">Drag the world: orbit camera<br>Scroll: camera distance</div><div class="mobile" id="joystick"><div class="stick" id="stick"></div></div><div class="actions"><button id="run">RUN</button><button id="jump">JUMP</button></div></div>
 <script type="module">
 (async()=>{
 let THREE;
@@ -83,19 +83,34 @@ const bhVerge=new THREE.Mesh(new THREE.BoxGeometry(82,.08,64),bhSand);bhVerge.po
 bhRoad(0,-32,86,4.2);bhRoad(0,36,86,4.2);bhRoad(-42,2,4.2,68);bhRoad(42,2,4.2,68);bhRoad(0,-10,78,3.2);bhRoad(0,12,78,3.2);bhRoad(-14,2,3,45);bhRoad(14,2,3,45);
 function rawHouseRow(cx,cz,units,unitW,unitD,angle=0){
  const group=new THREE.Group();
- const total=units*unitW;
- const shell=new THREE.Mesh(new THREE.BoxGeometry(total,5.1,unitD),bhWall);shell.position.y=2.55;shell.castShadow=true;shell.receiveShadow=true;group.add(shell);
- const roof=new THREE.Mesh(new THREE.BoxGeometry(total+.25,.24,unitD+.25),bhRoof);roof.position.y=5.12;roof.castShadow=true;group.add(roof);
- // Each frontage gets its own door, windows and dividing wall marks.
+ const trim=new THREE.MeshStandardMaterial({color:0xb8b5a8,roughness:.9});
+ const doorMat=new THREE.MeshStandardMaterial({color:0x55463b,roughness:.85});
+ const windowMat=new THREE.MeshStandardMaterial({color:0x42636b,roughness:.3,metalness:.12});
+ const awningMat=new THREE.MeshStandardMaterial({color:0xaaa99d,roughness:.9});
  for(let i=0;i<units;i++){
-  const x=-total/2+unitW*(i+.5);
-  const door=new THREE.Mesh(new THREE.BoxGeometry(.9,2.1,.09),bhDark);door.position.set(x,1.05,unitD/2+.055);group.add(door);
-  for(const side of [-1,1]){const win=new THREE.Mesh(new THREE.BoxGeometry(1.25,1.15,.08),bhGlass);win.position.set(x+side*unitW*.27,3.15,unitD/2+.06);group.add(win)}
-  if(i>0){const seam=new THREE.Mesh(new THREE.BoxGeometry(.12,4.7,unitD+.08),bhConcrete);seam.position.set(-total/2+i*unitW,2.45,0);group.add(seam)}
-  const step=new THREE.Mesh(new THREE.BoxGeometry(1.25,.18,.65),bhConcrete);step.position.set(x,.09,unitD/2+.35);group.add(step);
+  const x=-units*unitW/2+unitW*(i+.5), w=unitW-.22, d=unitD-.25;
+  const house=new THREE.Group();
+  const shell=new THREE.Mesh(new THREE.BoxGeometry(w,4.35,d),bhWall);shell.position.y=2.18;shell.castShadow=true;shell.receiveShadow=true;house.add(shell);
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.18,.22,d+.18),bhRoof);roof.position.y=4.38;roof.castShadow=true;house.add(roof);
+  // Separate front and rear doors, plus windows on both long sides so facades read from every approach.
+  for(const side of [-1,1]){
+   const door=new THREE.Mesh(new THREE.BoxGeometry(.95,2.05,.10),doorMat);door.position.set(0,1.04,side*(d/2+.055));house.add(door);
+   const step=new THREE.Mesh(new THREE.BoxGeometry(1.35,.16,.72),bhConcrete);step.position.set(0,.08,side*(d/2+.36));house.add(step);
+   for(const wx of [-w*.29,w*.29]){
+    const win=new THREE.Mesh(new THREE.BoxGeometry(1.12,1.05,.08),windowMat);win.position.set(wx,2.75,side*(d/2+.055));house.add(win);
+    const sill=new THREE.Mesh(new THREE.BoxGeometry(1.3,.12,.14),trim);sill.position.set(wx,2.18,side*(d/2+.08));house.add(sill);
+   }
+   const canopy=new THREE.Mesh(new THREE.BoxGeometry(1.5,.12,.72),awningMat);canopy.position.set(0,2.25,side*(d/2+.32));house.add(canopy);
+  }
+  // End-wall windows make the individual units visible from cross streets.
+  for(const side of [-1,1]){
+   const win=new THREE.Mesh(new THREE.BoxGeometry(.08,1.1,1.25),windowMat);win.position.set(side*(w/2+.045),2.65,0);house.add(win);
+  }
+  // Small roof parapet and a water tank.
+  const parapet=new THREE.Mesh(new THREE.BoxGeometry(w+.12,.28,.16),trim);parapet.position.set(0,4.5,-d/2+.08);house.add(parapet);
+  const tank=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.68,12),bhConcrete);tank.position.set(w*.28,4.83,-d*.24);house.add(tank);
+  house.position.x=x;group.add(house);
  }
- // Small utility tanks and vents on the flat roof.
- for(let i=0;i<Math.max(1,Math.floor(units/3));i++){const tank=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.65,10),bhConcrete);tank.position.set(-total/2+(i+.8)*total/Math.max(1,Math.floor(units/3)),5.55,0);group.add(tank)}
  group.position.set(cx,0,cz);group.rotation.y=angle;scene.add(group);
 }
  // Long, low-rise housing bars arranged in staggered rows like the map screenshot.

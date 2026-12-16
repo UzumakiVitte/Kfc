@@ -57,6 +57,8 @@ function inside(x,z){let c=false;for(let i=0,j=islandPts.length-1;i<islandPts.le
 const buildingMat=()=>new THREE.MeshStandardMaterial({color:0xe4dfd0,roughness:.9});let count=0;
 for(let z=-78;z<=78;z+=7.5){for(let x=-86;x<=86;x+=8){let px=x+(rand()-.5)*3,pz=z+(rand()-.5)*3;if(!inside(px,pz))continue;if(px>-43&&px<43&&pz>-35&&pz<39)continue;if(Math.abs(px)<8||Math.abs(pz-8)<5||Math.abs(pz-48)<4||Math.abs(pz+43)<4||Math.abs(px+49)<18&&Math.abs(pz-20)<18)continue;if(rand()<.28)continue;const w=2.8+rand()*2.8,d=2.8+rand()*3.3,h=2.4+rand()*4.5;const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),buildingMat());body.position.y=h/2;body.castShadow=true;body.receiveShadow=true;g.add(body);const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.2,.35,d+.2),new THREE.MeshStandardMaterial({color:roofs[Math.floor(rand()*roofs.length)],roughness:.8}));roof.position.y=h+.12;roof.castShadow=true;g.add(roof);g.position.set(px,0,pz);g.rotation.y=(rand()-.5)*.25;scene.add(g);count++}}
 // Realistic CC0 coconut palms. A small number of detailed meshes replaces hundreds of primitive trees.
+const trunkMat=new THREE.MeshStandardMaterial({color:0x795638});
+const leafMat=new THREE.MeshStandardMaterial({color:0x246b3d,roughness:1,side:THREE.DoubleSide});
 let GLTFLoaderClass=null;
 try { ({GLTFLoader:GLTFLoaderClass}=await import('https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js')); } catch(e) { console.warn('GLTF loader unavailable',e); }
 const gltfLoader=GLTFLoaderClass?new GLTFLoaderClass():null;
@@ -76,7 +78,6 @@ if(palmTemplate){
  for(let i=0;i<24;i++){let a=rand()*Math.PI*2,r=18+rand()*10;placePalm(-49+Math.cos(a)*r,20+Math.sin(a)*r,.65+rand()*.2)}
 }else{
  // Small fallback set only if the external CC0 model host is unavailable.
- const trunkMat=new THREE.MeshStandardMaterial({color:0x795638}),leafMat=new THREE.MeshStandardMaterial({color:0x246b3d,roughness:1,side:THREE.DoubleSide});
  function fallbackPalm(x,z){const g=new THREE.Group(),t=new THREE.Mesh(new THREE.CylinderGeometry(.2,.3,5,9),trunkMat);t.position.y=2.5;g.add(t);for(let i=0;i<7;i++){const a=i*Math.PI*2/7,l=new THREE.Mesh(new THREE.ConeGeometry(.32,4.6,7),leafMat);l.position.set(Math.cos(a)*1.4,4.7,Math.sin(a)*1.4);l.rotation.z=-Math.cos(a)*.8;l.rotation.x=Math.sin(a)*.8;g.add(l)}g.position.set(x,0,z);scene.add(g)}
  for(let i=0;i<35;i++){let x=(rand()-.5)*185,z=(rand()-.5)*180;if(inside(x,z)&&!(x>-44&&x<44&&z>-36&&z<40))fallbackPalm(x,z)}
 }
